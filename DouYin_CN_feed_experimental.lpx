@@ -1,0 +1,17 @@
+#!name = 内地抖音信息流过滤（实验版）
+#!desc = 仅在可解密且为JSON的推荐流接口尝试移除明确标记为广告的条目。证书锁定或二进制响应时可能无效。独立于基础版，可单独关闭。
+#!author = ChatGPT
+#!tag = 去广告,实验
+#!system = iOS,iPadOS
+#!loon_version = 3.2.1(730)
+#!date = 2026-12-20
+
+# 注意：启用前建议先确认抓包中目标域名可以解密。
+# 如果 TLS 握手失败、无法刷新视频、评论异常，立即关闭此插件。
+# 仅配置两个候选主机；不同客户端可能使用其他主机。
+# 不绕过证书锁定，不重定向接口，不主动阻断主业务请求。
+[Rewrite]
+^https?:\/\/(?:api5-normal-m-hj\.amemv\.com|aweme\.snssdk\.com)\/aweme\/v[0-9]+\/feed(?:\/|\?|$) response-body-json-jq 'if type == "object" then if (.aweme_list | type) == "array" then .aweme_list |= map(select(if type == "object" then (.is_ads != true and .is_ads != 1) else true end)) else . end else . end'
+
+[MitM]
+hostname = api5-normal-m-hj.amemv.com, aweme.snssdk.com
